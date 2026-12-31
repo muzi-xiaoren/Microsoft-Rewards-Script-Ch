@@ -39,7 +39,7 @@ services:
             # API_MODE 只负责启动控制 API，不决定任务执行方式；
             # 两种 API_MODE 都支持 CONFIG_REWARDS_MODE=api 或 browser。
             API_MODE: 'true'
-            API_TOKEN: '${API_TOKEN}'             # API 模式必填，见 env.example
+            API_TOKEN: '${API_TOKEN}' # API 模式必填，见 env.example
             # 写/回显能力是单独的开关，默认全部关闭。
             #API_ALLOW_SCHEDULE_WRITE: 'true'
             #API_ALLOW_ENV_OVERRIDES: 'true'
