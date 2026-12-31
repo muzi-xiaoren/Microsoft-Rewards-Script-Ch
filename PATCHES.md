@@ -400,3 +400,18 @@ npm test                 # 32/32
 npm run verify:totp-submit   # 3 例：回车提交 / 仅按钮 / 页面拒绝
 npm run verify:login-dom     # 6 个页面，验证器页仍判 2FA_TOTP
 ```
+
+---
+
+## 16. 本 fork：当天完成标志、失败退出码、额度请求重试
+
+从旧仓库 V4-china 按 v5 结构重写，不是 cherry-pick。
+
+- `src/core/RunCompletion.ts`、`src/core/RunCoordinator.ts`：全部账号成功后写 `sessions/run-completion/<账号集合 sha256>.json`，
+  当天再次启动时跳过。文件名算法与格式沿用 V4-china。日期取运行开始的那天，跨零点跑完不会让第二天被跳过。
+- 配置项 `humanize.skipWhenCompletedToday`（默认 `true`），环境变量 `CONFIG_HUMANIZE_SKIP_WHEN_COMPLETED`。
+- 有账号未成功时退出码为 1，取消为 143。`trigger.js` 把「退出码 1 + partial」当作正常结束，不会重复运行。
+- `src/rewards/shared/data/AccountData.ts`：`node-http` 的额度 GET 请求 `retries` 由 0 改为 2，仍受原 deadline 限制。
+- `compose.yaml`：cron `0 9 * * *`，开启控制 API（只绑定 127.0.0.1:3010）与 Server酱。
+
+**同步后自检**：`npm run build && node --test test/run-completion.test.cjs`

@@ -60,6 +60,7 @@ export const defaultConfig: Config = {
         regexPatterns: []
     },
     proxy: { queryEngine: true, ignoreCertificateErrors: false },
+    humanize: { skipWhenCompletedToday: true },
     webhook: {
         notifyHumanPrompt: true,
         discord: { enabled: false, url: '' },

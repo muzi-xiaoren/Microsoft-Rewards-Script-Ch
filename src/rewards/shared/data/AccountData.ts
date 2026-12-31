@@ -155,7 +155,7 @@ export class AccountData implements AccountDataSource {
                     this.bot.browser.userAgentManager.getRequestHeaders(this.bot.isMobile)
                 ),
                 responseType: 'json',
-                retries: 0,
+                retries: 2,
                 deadline
             })
             response = { ...httpResponse, via }

@@ -214,6 +214,11 @@ const ConfigSchema = z.strictObject({
         queryEngine: z.boolean(),
         ignoreCertificateErrors: z.boolean().default(defaultConfig.proxy.ignoreCertificateErrors)
     }),
+    humanize: z
+        .strictObject({
+            skipWhenCompletedToday: z.boolean().default(defaultConfig.humanize.skipWhenCompletedToday)
+        })
+        .default(defaultConfig.humanize),
     consoleLogFilter: LogFilterSchema,
     webhook: WebhookSchema
 })

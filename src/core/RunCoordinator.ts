@@ -15,6 +15,8 @@ import { sendNotifications } from '../logging/Notifications'
 import { flushRunResources } from './ProcessLifecycle'
 import { logExecutionMode } from './ExecutionModeLog'
 import { AccountRunner } from './AccountRunner'
+import { isSuccessfulRun, RunCompletionStore } from './RunCompletion'
+import { emitControlEvent } from '../logging/LogEvent'
 
 export class RunCoordinator {
     private accounts: Account[] = []
@@ -35,6 +37,8 @@ export class RunCoordinator {
         const totalAccounts = this.accounts.length
         const runStartTime = Date.now()
 
+        if (cluster.isPrimary && this.skipCompletedRun()) return
+
         if (cluster.isPrimary)
             this.bot.logger.info(
                 'main',
@@ -50,6 +54,61 @@ export class RunCoordinator {
             }
         } else {
             await this.runTasks(this.accounts, runStartTime)
+        }
+    }
+
+    private completionStore(): RunCompletionStore {
+        return new RunCompletionStore(
+            this.bot.config.sessionPath,
+            this.accounts.map(account => account.email)
+        )
+    }
+
+    private skipCompletedRun(): boolean {
+        if (!this.bot.config.humanize.skipWhenCompletedToday || !this.completionStore().completedToday()) return false
+        const message = '今天已成功完成过一次运行，按 humanize.skipWhenCompletedToday 跳过本次运行'
+        this.bot.logger.info('main', 'RUN-SKIP', message)
+        // 控制 API 会把没有 RUN-END 的退出判为异常中断；只发控制事件，不触发推送。
+        emitControlEvent({
+            ts: new Date().toISOString(),
+            user: 'MAIN',
+            platform: 'MAIN',
+            level: 'info',
+            title: 'RUN-END',
+            message,
+            consoleAllowed: false,
+            data: {
+                kind: 'run',
+                status: 'completed',
+                accountsProcessed: 0,
+                pointsGained: 0,
+                initialPoints: 0,
+                currentBalance: 0,
+                runtimeMinutes: 0
+            }
+        })
+        process.exitCode = 0
+        return true
+    }
+
+    /** 仅由主进程调用：全部账号成功才写当天完成标志，并据此设置退出码。 */
+    private finishRun(results: AccountStats[], runStartTime: number, hadWorkerFailure = false): void {
+        if (this.bot.cancellation.signal.aborted) {
+            process.exitCode = 143
+            return
+        }
+        const succeeded = !hadWorkerFailure && isSuccessfulRun(results, this.accounts.length)
+        process.exitCode = succeeded ? 0 : 1
+        if (!succeeded) return
+        try {
+            // 以开始日期为准：跨过零点才跑完时，不能把第二天也标成已完成。
+            this.completionStore().markCompleted(new Date(runStartTime))
+        } catch (error) {
+            this.bot.logger.warn(
+                'main',
+                'RUN-STATE',
+                `无法保存运行完成标志，下次启动将重试 | ${error instanceof Error ? error.message : String(error)}`
+            )
         }
     }
 
@@ -125,11 +184,11 @@ export class RunCoordinator {
                     hadWorkerFailure || this.bot.cancellation.signal.aborted
                 )
 
+                this.finishRun(allAccountStats, runStartTime, hadWorkerFailure)
                 await flushRunResources()
 
                 cluster.removeListener('exit', exitListener)
                 cluster.removeListener('disconnect', disconnectListener)
-                process.exitCode = this.bot.cancellation.signal.aborted ? 143 : hadWorkerFailure ? 1 : 0
                 complete()
             }
         }
@@ -408,8 +467,8 @@ export class RunCoordinator {
                 this.bot.cancellation.signal.aborted
             )
 
+            this.finishRun(accountStats, runStartTime)
             await flushRunResources()
-            process.exitCode = this.bot.cancellation.signal.aborted ? 143 : 0
         }
 
         return accountStats

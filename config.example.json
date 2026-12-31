@@ -78,6 +78,9 @@
         "queryEngine": false,
         "ignoreCertificateErrors": false
     },
+    "humanize": {
+        "skipWhenCompletedToday": true
+    },
     "webhook": {
         "notifyHumanPrompt": true,
         "discord": {

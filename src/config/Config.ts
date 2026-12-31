@@ -18,6 +18,7 @@ export interface Config {
     experimental: ConfigExperimental
     debugLogs: boolean
     proxy: ConfigProxy
+    humanize: ConfigHumanize
     consoleLogFilter: LogFilter
     webhook: ConfigWebhook
 }
@@ -69,6 +70,11 @@ export interface ConfigExperimental {
 export interface ConfigProxy {
     queryEngine: boolean
     ignoreCertificateErrors: boolean
+}
+
+export interface ConfigHumanize {
+    /** 所有账号当天都成功后，当天再次启动时直接跳过。 */
+    skipWhenCompletedToday: boolean
 }
 
 export interface ConfigWorkers {

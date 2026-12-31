@@ -77,6 +77,9 @@ export const ENV_OVERRIDES: EnvOverrideEntry[] = [
     { env: 'CONFIG_PROXY_QUERY_ENGINE', path: 'proxy.queryEngine', type: 'bool' },
     { env: 'CONFIG_PROXY_IGNORE_CERTIFICATE_ERRORS', path: 'proxy.ignoreCertificateErrors', type: 'bool' },
 
+    // Humanize
+    { env: 'CONFIG_HUMANIZE_SKIP_WHEN_COMPLETED', path: 'humanize.skipWhenCompletedToday', type: 'bool' },
+
     // Console log filter (levels/keywords are comma-separated)
     { env: 'CONFIG_LOG_FILTER_ENABLED', path: 'consoleLogFilter.enabled', type: 'bool' },
     { env: 'CONFIG_LOG_FILTER_MODE', path: 'consoleLogFilter.mode', type: 'string' },

@@ -262,22 +262,23 @@ Defaults below come from the built-in configuration. Environment columns work in
 
 ### General
 
-| Setting                     | Default       | Purpose                                                   | Environment override                                    |
-| --------------------------- | ------------- | --------------------------------------------------------- | ------------------------------------------------------- |
-| `rewardsMode`               | `"browser"`   | Rendered controls or `"api"` HTTP tasks.                  | `CONFIG_REWARDS_MODE`                                   |
-| `sessionPath`               | `"sessions"`  | Saved-session directory.                                  | -                                                       |
-| `headless`                  | `false`       | Hide the browser window.                                  | `CONFIG_HEADLESS`                                       |
-| `clusters`                  | `1`           | Concurrent accounts; positive whole number.               | `CONFIG_CLUSTERS`                                       |
-| `accountDelay`              | `1min–3min`   | Gap between sequential accounts.                          | `CONFIG_ACCOUNT_DELAY_MIN` / `CONFIG_ACCOUNT_DELAY_MAX` |
-| `taskDelay`                 | `15sec–30sec` | Gap between individual reward tasks.                      | `CONFIG_TASK_DELAY_MIN` / `CONFIG_TASK_DELAY_MAX`       |
-| `globalTimeout`             | `"30sec"`     | Browser actions and account-data request budget.          | `CONFIG_GLOBAL_TIMEOUT`                                 |
-| `ensureStreakProtection`    | `true`        | Enable available streak protection.                       | `CONFIG_ENSURE_STREAK_PROTECTION`                       |
-| `autoClaimPunchcardRewards` | `false`       | Claim completed punchcard rewards automatically.          | `CONFIG_AUTO_CLAIM_PUNCHCARD_REWARDS`                   |
-| `continueOnBotWarning`      | `false`       | Allow continuing after an explicit Microsoft bot warning. | `CONFIG_CONTINUE_ON_BOT_WARNING`                        |
-| `skipNonPointTasks`         | `true`        | Skip activities with no advertised points.                | `CONFIG_SKIP_NON_POINT_TASKS`                           |
-| `searchOnBingLocalQueries`  | `false`       | Use bundled Explore on Bing queries.                      | `CONFIG_SEARCH_ON_BING_LOCAL`                           |
-| `debugLogs`                 | `false`       | Extra diagnostic output.                                  | `CONFIG_DEBUG_LOGS`                                     |
-| `errorDiagnostics`          | `false`       | Save available sanitized diagnostics.                     | `CONFIG_ERROR_DIAGNOSTICS`                              |
+| Setting                           | Default       | Purpose                                                          | Environment override                                    |
+| --------------------------------- | ------------- | ---------------------------------------------------------------- | ------------------------------------------------------- |
+| `rewardsMode`                     | `"browser"`   | Rendered controls or `"api"` HTTP tasks.                         | `CONFIG_REWARDS_MODE`                                   |
+| `sessionPath`                     | `"sessions"`  | Saved-session directory.                                         | -                                                       |
+| `headless`                        | `false`       | Hide the browser window.                                         | `CONFIG_HEADLESS`                                       |
+| `clusters`                        | `1`           | Concurrent accounts; positive whole number.                      | `CONFIG_CLUSTERS`                                       |
+| `accountDelay`                    | `1min–3min`   | Gap between sequential accounts.                                 | `CONFIG_ACCOUNT_DELAY_MIN` / `CONFIG_ACCOUNT_DELAY_MAX` |
+| `taskDelay`                       | `15sec–30sec` | Gap between individual reward tasks.                             | `CONFIG_TASK_DELAY_MIN` / `CONFIG_TASK_DELAY_MAX`       |
+| `globalTimeout`                   | `"30sec"`     | Browser actions and account-data request budget.                 | `CONFIG_GLOBAL_TIMEOUT`                                 |
+| `ensureStreakProtection`          | `true`        | Enable available streak protection.                              | `CONFIG_ENSURE_STREAK_PROTECTION`                       |
+| `autoClaimPunchcardRewards`       | `false`       | Claim completed punchcard rewards automatically.                 | `CONFIG_AUTO_CLAIM_PUNCHCARD_REWARDS`                   |
+| `continueOnBotWarning`            | `false`       | Allow continuing after an explicit Microsoft bot warning.        | `CONFIG_CONTINUE_ON_BOT_WARNING`                        |
+| `skipNonPointTasks`               | `true`        | Skip activities with no advertised points.                       | `CONFIG_SKIP_NON_POINT_TASKS`                           |
+| `searchOnBingLocalQueries`        | `false`       | Use bundled Explore on Bing queries.                             | `CONFIG_SEARCH_ON_BING_LOCAL`                           |
+| `humanize.skipWhenCompletedToday` | `true`        | Skip further runs on a day when every account already succeeded. | `CONFIG_HUMANIZE_SKIP_WHEN_COMPLETED`                   |
+| `debugLogs`                       | `false`       | Extra diagnostic output.                                         | `CONFIG_DEBUG_LOGS`                                     |
+| `errorDiagnostics`                | `false`       | Save available sanitized diagnostics.                            | `CONFIG_ERROR_DIAGNOSTICS`                              |
 
 Streak protection is checked once per account over the API in both modes. If it cannot be enabled
 or verified, including when no protection days remain, a warning is recorded and other tasks continue.
