@@ -90,7 +90,13 @@ export const defaultConfig: Config = {
             enabled: false,
             mode: 'whitelist',
             levels: ['error'],
-            keywords: ['starting account', 'select number', 'collected', 'Fraud_UserWarning_BotScore_UX'],
+            keywords: [
+                'starting account',
+                'select number',
+                'approve login',
+                'collected',
+                'Fraud_UserWarning_BotScore_UX'
+            ],
             regexPatterns: []
         }
     }

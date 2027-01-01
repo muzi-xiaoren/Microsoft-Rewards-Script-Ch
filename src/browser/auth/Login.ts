@@ -43,6 +43,13 @@ function isAlternateEmailMismatch(message: string): boolean {
     return mentionsAlternateEmail && mentionsMismatch
 }
 
+const MAX_EXPIRED_PASSWORDLESS_REQUESTS = 2
+const PASSWORDLESS_NOT_APPROVED_STATES: ReadonlySet<LoginState> = new Set<LoginState>([
+    'FOOTER_ACTION',
+    'PASSWORDLESS_SEND_CODE',
+    'SIGN_IN_METHOD_PICKER'
+])
+
 export class Login {
     private lastDetectedState = ''
     emailLogin: EmailLogin
@@ -54,6 +61,7 @@ export class Login {
     private readonly capturedUnknownUrls = new Set<string>()
     private signInMethodsLogged = false
     private passwordlessMethodSelected = false
+    private expiredPasswordlessRequests = 0
     private recoveryMismatchRetried = false
 
     private readonly selectors = LOGIN_SELECTORS
@@ -137,6 +145,7 @@ export class Login {
             const maxIterations = 25
             let iteration = 0
             let loggedIn = false
+            this.expiredPasswordlessRequests = 0
             let previousState: LoginState = 'UNKNOWN'
             let sameStateCount = 0
             // 状态访问次数：OTP 页和「后退 → 重新输入邮箱 → 又回到 OTP」会互相抵消，
@@ -592,6 +601,8 @@ export class Login {
                     }
 
                     await this.waitForIdle(page, 'after Microsoft Authenticator selection')
+                    // 视图切换不改 URL，旧的方式列表会短暂残留；不等它消失就会再点一次并卡到超时
+                    await this.waitForStateToChange(page, 'SIGN_IN_METHOD_PICKER')
 
                     const passwordlessChallengeVisible =
                         (await this.checkSelector(page, this.selectors.passwordlessCheck)) ||
@@ -827,6 +838,24 @@ export class Login {
                 await this.passwordlessLogin.handle(page)
                 this.passwordlessMethodSelected = false
                 await this.waitForIdle(page, 'after passwordless auth')
+
+                // 请求过期时等待画面同样会消失，只有离开登录方式页面才算真的批准
+                const { state: stateAfterRequest } = await this.detectCurrentState(page)
+                if (PASSWORDLESS_NOT_APPROVED_STATES.has(stateAfterRequest)) {
+                    this.expiredPasswordlessRequests++
+                    this.bot.logger.warn(
+                        this.bot.isMobile,
+                        'LOGIN',
+                        `Authenticator request was not approved in time | state=${stateAfterRequest} | attempt=${this.expiredPasswordlessRequests}/${MAX_EXPIRED_PASSWORDLESS_REQUESTS}`
+                    )
+                    if (this.expiredPasswordlessRequests >= MAX_EXPIRED_PASSWORDLESS_REQUESTS) {
+                        throw new Error(
+                            'Sign-in was not approved on the phone: open Microsoft Authenticator and approve the request within 60 seconds'
+                        )
+                    }
+                    return true
+                }
+                this.expiredPasswordlessRequests = 0
                 this.bot.logger.debug(this.bot.isMobile, 'LOGIN', 'Passwordless authentication completed successfully')
                 return true
             }
