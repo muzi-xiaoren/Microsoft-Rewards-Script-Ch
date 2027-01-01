@@ -415,3 +415,10 @@ npm run verify:login-dom     # 6 个页面，验证器页仍判 2FA_TOTP
 - `compose.yaml`：cron `0 9 * * *`，开启控制 API（只绑定 127.0.0.1:3010）与 Server酱。
 
 **同步后自检**：`npm run build && node --test test/run-completion.test.cjs`
+
+## 17. 手机批准登录：过期请求不再当成已批准
+
+- `src/browser/auth/Login.ts`：批准等待画面消失后再看一次登录状态。仍停在登录方式相关页面就按过期处理，
+  连续 2 次未批准时明确失败；选择手机批准后，等旧的方式列表消失再继续，避免重复点击卡到超时。
+- `config.example.json`、`src/config/Defaults.ts`：推送白名单加入 `approve login`，不显示数字的批准请求也会通知。
+- `test/passwordless-login.test.cjs`：覆盖过期、真正批准和页面切换残留三种情况。
