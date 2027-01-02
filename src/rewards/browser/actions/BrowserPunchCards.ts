@@ -17,7 +17,7 @@ import {
     type RenderedPunchCardStep
 } from '../parsers/PunchCardPageParser'
 import { BrowserRewardNavigator } from './BrowserRewardNavigator'
-import { observePunchCard } from '../../shared/PunchCardProgress'
+import { observePunchCard, punchCardProgress } from '../../shared/PunchCardProgress'
 
 export class BrowserPunchCards extends BaseActivity {
     private readonly navigator = new BrowserRewardNavigator(this.bot)
@@ -238,7 +238,11 @@ export class BrowserPunchCards extends BaseActivity {
                 )
                 continue
             }
+            // 中文页面读不到 “X/Y tasks”，做完的步骤又会从列表消失，此时以账户接口的步数为准。
+            const accountBefore = before === null ? await this.accountSteps(parent.offerId) : null
+            let accountConfirmed = false
             const confirmed = () =>
+                accountConfirmed ||
                 (before !== null && state.completed !== null && state.completed > before) ||
                 state.steps.some(step => this.stepKey(step) === key && step.complete)
             const result = await runTaskWithDelay(
@@ -259,10 +263,13 @@ export class BrowserPunchCards extends BaseActivity {
                         )
                     }
 
-                    state = await this.readQuest(page, parent, true)
-                    for (let check = 0; check < 2 && !confirmed(); check++) {
-                        await this.bot.utils.wait(1500)
+                    for (let check = 0; check < 3 && !confirmed(); check++) {
+                        if (check > 0) await this.bot.utils.wait(1500)
                         state = await this.readQuest(page, parent, true)
+                        if (accountBefore !== null && !confirmed()) {
+                            const accountAfter = await this.accountSteps(parent.offerId)
+                            accountConfirmed = accountAfter !== null && accountAfter > accountBefore
+                        }
                     }
                     return verifier.verify(
                         activityResult(
@@ -289,6 +296,29 @@ export class BrowserPunchCards extends BaseActivity {
             'PUNCHCARD-BROWSER',
             `Stopped at the step limit | offerId=${parent.offerId}`
         )
+    }
+
+    private async accountSteps(offerId: string): Promise<number | null> {
+        try {
+            const { dashboard } = await this.bot.rewards.getDashboardData()
+            const card = dashboard.punchCards.find(card => card.parentPromotion.offerId === offerId)
+            if (!card) return null
+            return punchCardProgress(
+                card.parentPromotion,
+                card.childPromotions.length
+                    ? card.childPromotions.map(child => ({ complete: child.complete, locked: false }))
+                    : undefined,
+                card.parentPromotion
+            ).completedSteps
+        } catch (error) {
+            this.bot.signal.throwIfAborted()
+            this.bot.logger.debug(
+                this.bot.isMobile,
+                'PUNCHCARD-BROWSER',
+                `Account step progress unavailable | offerId=${offerId} | ${String(error)}`
+            )
+            return null
+        }
     }
 
     private isClaimChild(child: RenderedPunchCardStep): boolean {

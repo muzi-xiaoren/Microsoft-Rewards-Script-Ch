@@ -422,3 +422,10 @@ npm run verify:login-dom     # 6 个页面，验证器页仍判 2FA_TOTP
   连续 2 次未批准时明确失败；选择手机批准后，等旧的方式列表消失再继续，避免重复点击卡到超时。
 - `config.example.json`、`src/config/Defaults.ts`：推送白名单加入 `approve login`，不显示数字的批准请求也会通知。
 - `test/passwordless-login.test.cjs`：覆盖过期、真正批准和页面切换残留三种情况。
+
+## 18. 打卡卡：按账户步数确认完成
+
+- `src/rewards/browser/actions/BrowserPunchCards.ts`：中文页面读不到 `X/Y tasks`，做完的步骤又会从列表消失，
+  已完成的步骤会被误报为未完成，导致整天结果为 partial、不写当天完成标志。现在页面没有进度时，
+  比较点击前后账户接口里的已完成步数；只增加 GET 查询，不会重复点击。
+- `test/punchcard-progress.test.cjs`：覆盖步数增加、步数不变和接口不可用三种情况。
